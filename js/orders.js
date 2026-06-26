@@ -1,6 +1,8 @@
 // ===== Order Tracking Logic =====
 
-const API_URL = 'http://localhost:5000/api';
+// const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://shopvarse-eweb.onrender.com/api';
+
 let token = localStorage.getItem('token');
 
 const ordersList = document.getElementById('ordersList');

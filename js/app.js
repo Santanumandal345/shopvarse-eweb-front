@@ -1,5 +1,6 @@
 // ===== APP CONFIGURATION =====
-const API_URL = 'http://localhost:5000/api';
+// const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://shopvarse-eweb.onrender.com/api';
 
 // ===== DOM ELEMENTS =====
 const productGrid = document.getElementById('productGrid');

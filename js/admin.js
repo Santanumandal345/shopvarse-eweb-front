@@ -1,6 +1,8 @@
 // ===== ADMIN PANEL LOGIC =====
 
-const API_URL = 'http://localhost:5000/api';
+// const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://shopvarse-eweb.onrender.com/api';
+
 let token = localStorage.getItem('token');
 let currentUser = null;
 let selectedOrders = new Set();
