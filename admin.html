@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel - ShopVerse</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4A6CF7;
+            --primary-dark: #3651d4;
+            --success: #28A745;
+            --danger: #DC3545;
+            --warning: #FFC107;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 5px 20px rgba(0, 0, 0, 0.15);
+            --radius: 10px;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* ===== ADMIN NAVBAR ===== */
+        .admin-navbar {
+            background: white;
+            box-shadow: var(--shadow);
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: 64px;
+            display: flex;
+            align-items: center;
+        }
+
+        .admin-nav-container {
+            max-width: 100%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .admin-nav-brand i {
+            font-size: 1.5rem;
+        }
+
+        .admin-nav-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-nav-user span {
+            font-weight: 500;
+        }
+
+        .btn-logout {
+            padding: 6px 16px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+        }
+
+        .btn-back {
+            padding: 6px 16px;
+            background: var(--gray-light);
+            color: var(--dark);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            background: #d5d5d5;
+        }
+
+        /* ===== ADMIN LAYOUT ===== */
+        .admin-layout {
+            display: flex;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* ===== SIDEBAR ===== */
+        .admin-sidebar {
+            width: 240px;
+            background: white;
+            padding: 20px 0;
+            border-right: 1px solid var(--gray-light);
+            flex-shrink: 0;
+            height: calc(100vh - 64px);
+            position: sticky;
+            top: 64px;
+            overflow-y: auto;
+        }
+
+        .admin-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .admin-menu li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--gray);
+            font-weight: 500;
+            position: relative;
+        }
+
+        .admin-menu li:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .admin-menu li.active {
+            background: var(--light);
+            color: var(--primary);
+            border-right: 3px solid var(--primary);
+        }
+
+        .admin-menu li i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .admin-menu li .badge {
+            background: var(--danger);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            margin-left: auto;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .admin-content {
+            flex: 1;
+            padding: 25px 30px;
+            overflow-x: hidden;
+        }
+
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .admin-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        /* ===== STATS GRID ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        /* ===== TABLES ===== */
+        .order-table-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+            padding: 15px;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .admin-table th {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 2px solid var(--gray-light);
+            font-weight: 600;
+            color: var(--gray);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .admin-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--gray-light);
+            vertical-align: middle;
+        }
+
+        .admin-table tr:hover {
+            background: var(--light);
+        }
+
+        /* ===== STATUS BADGES ===== */
+        .status-badge {
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.confirmed {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-badge.processing {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-badge.shipped {
+            background: #c3e6cb;
+            color: #155724;
+        }
+
+        .status-badge.delivered {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-badge.rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-action {
+            padding: 4px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: var(--transition);
+            margin: 2px;
+            font-weight: 500;
+        }
+
+        .btn-view {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #218838;
+        }
+
+        .btn-reject {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #c82333;
+        }
+
+        .btn-process {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-process:hover {
+            background: #138496;
+        }
+
+        .btn-shipped {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .btn-shipped:hover {
+            background: #e06b0e;
+        }
+
+        .btn-delivered {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-delivered:hover {
+            background: #218838;
+        }
+
+        .btn-primary {
+            padding: 8px 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            padding: 8px 18px;
+            background: var(--gray-light);
+            color: var(--dark);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .btn-secondary:hover {
+            background: #d5d5d5;
+        }
+
+        .btn-danger {
+            padding: 8px 18px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        /* ===== SECTION HEADER ===== */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            margin-bottom: 0;
+        }
+
+        .section-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-select,
+        .search-input {
+            padding: 6px 12px;
+            border: 2px solid var(--gray-light);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus,
+        .search-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        .btn-refresh {
+            padding: 6px 12px;
+            background: var(--gray-light);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-refresh:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ===== BULK ACTIONS ===== */
+        .bulk-actions {
+            display: none;
+            align-items: center;
+            gap: 15px;
+            padding: 10px 15px;
+            background: var(--light);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .bulk-actions.show {
+            display: flex;
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            max-width: 700px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: var(--transition);
+            background: none;
+            border: none;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--dark);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: var(--shadow-hover);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            max-width: 400px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        .toast.warning {
+            background: var(--warning);
+            color: var(--dark);
+        }
+
+        /* ===== LOADING ===== */
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== ORDER DETAIL ===== */
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid var(--gray-light);
+        }
+
+        .detail-actions button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .detail-actions .btn-approve {
+            background: var(--success);
+            color: white;
+        }
+
+        .detail-actions .btn-approve:hover {
+            background: #218838;
+        }
+
+        .detail-actions .btn-reject {
+            background: var(--danger);
+            color: white;
+        }
+
+        .detail-actions .btn-reject:hover {
+            background: #c82333;
+        }
+
+        .detail-actions .btn-process {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .detail-actions .btn-process:hover {
+            background: #138496;
+        }
+
+        .detail-actions .btn-shipped {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .detail-actions .btn-shipped:hover {
+            background: #e06b0e;
+        }
+
+        .detail-actions .btn-delivered {
+            background: var(--success);
+            color: white;
+        }
+
+        .detail-actions .btn-delivered:hover {
+            background: #218838;
+        }
+
+        /* ===== PRODUCT FORM ===== */
+        .product-form-container {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .product-form-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .product-form-container .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        .product-form-container .form-header h3 {
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .form-group label .required {
+            color: var(--danger);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        .form-group input.error,
+        .form-group select.error,
+        .form-group textarea.error {
+            border-color: var(--danger);
+        }
+
+        .form-group .error-message {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group .error-message.show {
+            display: block;
+        }
+
+        .form-group .helper-text {
+            color: var(--gray);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid var(--gray-light);
+        }
+
+        /* ===== PRODUCT GRID ===== */
+        .product-grid-admin {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .product-card-admin {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .product-card-admin:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-3px);
+        }
+
+        .product-card-admin img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .product-card-admin .product-info {
+            padding: 12px 15px;
+        }
+
+        .product-card-admin .product-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+        .product-card-admin .product-price {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .product-card-admin .product-stock {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .product-card-admin .product-actions {
+            display: flex;
+            gap: 8px;
+            padding: 8px 15px;
+            border-top: 1px solid var(--gray-light);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .admin-sidebar {
+                width: 60px;
+                padding: 10px 0;
+            }
+
+            .admin-sidebar .admin-menu li {
+                justify-content: center;
+                padding: 12px;
+            }
+
+            .admin-sidebar .admin-menu li span:not(.badge) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                display: none;
+            }
+
+            .admin-content {
+                padding: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-grid-admin {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-nav-brand span {
+                display: none;
+            }
+
+            .admin-nav-user span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Admin Navbar -->
+    <nav class="admin-navbar">
+        <div class="admin-nav-container">
+            <a href="index.html" class="admin-nav-brand">
+                <i class="fas fa-store"></i>
+                <span>ShopVerse Admin</span>
+            </a>
+            <div class="admin-nav-user">
+                <span id="adminName">Loading...</span>
+                <a href="index.html" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> Home
+                </a>
+                <button onclick="handleLogout()" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Admin Layout -->
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <ul class="admin-menu">
+                <li class="active" data-section="dashboard">
+                    <i class="fas fa-chart-pie"></i> <span>Dashboard</span>
+                </li>
+                <li data-section="orders">
+                    <i class="fas fa-box"></i> <span>Orders</span>
+                    <span class="badge" id="orderBadge">0</span>
+                </li>
+                <li data-section="pending-orders">
+                    <i class="fas fa-clock"></i> <span>Pending</span>
+                    <span class="badge" id="pendingBadge">0</span>
+                </li>
+                <li data-section="products">
+                    <i class="fas fa-boxes"></i> <span>Products</span>
+                </li>
+                <li data-section="users">
+                    <i class="fas fa-users"></i> <span>Users</span>
+                </li>
+                <li onclick="handleLogout()" style="color: var(--danger); cursor: pointer;">
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-content">
+            <!-- Dashboard -->
+            <section id="section-dashboard" class="admin-section active">
+                <h2>Dashboard</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="loading"><i class="fas fa-spinner"></i> Loading stats...</div>
+                </div>
+                <h3 style="margin-top: 25px;">Recent Orders</h3>
+                <div id="recentOrders" class="order-table-container">
+                    <div class="loading"><i class="fas fa-spinner"></i> Loading orders...</div>
+                </div>
+            </section>
+
+            <!-- Orders -->
+            <section id="section-orders" class="admin-section">
+                <div class="section-header">
+                    <h2>All Orders</h2>
+                    <div class="section-controls">
+                        <select id="orderStatusFilter" class="filter-select">
+                            <option value="all">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Approved</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="processing">Processing</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="delivered">Delivered</option>
+                        </select>
+                        <input type="text" id="orderSearch" placeholder="Search orders..." class="search-input" />
+                        <button onclick="loadOrders()" class="btn-refresh"><i class="fas fa-sync"></i></button>
+                    </div>
+                </div>
+                <div class="bulk-actions" id="bulkActions">
+                    <span><span id="selectedCount">0</span> orders selected</span>
+                    <button class="btn-action btn-approve" onclick="bulkAction('approve')">Approve All</button>
+                    <button class="btn-action btn-reject" onclick="bulkAction('reject')">Reject All</button>
+                    <button class="btn-action" style="background: var(--gray-light);"
+                        onclick="clearSelection()">Clear</button>
+                </div>
+                <div id="ordersList" class="order-table-container">
+                    <div class="loading"><i class="fas fa-spinner"></i> Loading orders...</div>
+                </div>
+            </section>
+
+            <!-- Pending Orders -->
+            <section id="section-pending-orders" class="admin-section">
+                <div class="section-header">
+                    <h2>Pending Orders <span id="pendingCount" style="font-size: 1rem; color: var(--gray);"></span></h2>
+                    <button onclick="loadPendingOrders()" class="btn-refresh"><i class="fas fa-sync"></i></button>
+                </div>
+                <div id="pendingOrdersList" class="order-table-container">
+                    <div class="loading"><i class="fas fa-spinner"></i> Loading pending orders...</div>
+                </div>
+            </section>
+
+            <!-- Products -->
+            <section id="section-products" class="admin-section">
+                <div class="section-header">
+                    <h2>Products</h2>
+                    <button onclick="showAddProductForm()" class="btn-primary">
+                        <i class="fas fa-plus"></i> Add Product
+                    </button>
+                </div>
+
+                <!-- Add Product Form -->
+                <div class="product-form-container" id="productFormContainer">
+                    <div class="form-header">
+                        <h3 id="productFormTitle">Add New Product</h3>
+                        <button onclick="hideAddProductForm()" class="btn-secondary">
+                            <i class="fas fa-times"></i> Close
+                        </button>
+                    </div>
+                    <form id="productForm">
+                        <input type="hidden" id="productId" />
+
+                        <div class="form-group">
+                            <label for="productName">Product Name <span class="required">*</span></label>
+                            <input type="text" id="productName" placeholder="Enter product name" required />
+                            <div class="error-message" id="productNameError">Please enter a product name</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productDescription">Description <span class="required">*</span></label>
+                            <textarea id="productDescription" rows="4" placeholder="Enter product description"
+                                required></textarea>
+                            <div class="error-message" id="productDescriptionError">Please enter a description</div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productPrice">Price ($) <span class="required">*</span></label>
+                                <input type="number" id="productPrice" step="0.01" placeholder="99.99" required />
+                                <div class="error-message" id="productPriceError">Please enter a valid price</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="productStock">Stock <span class="required">*</span></label>
+                                <input type="number" id="productStock" placeholder="100" required />
+                                <div class="error-message" id="productStockError">Please enter stock quantity</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productCategory">Category <span class="required">*</span></label>
+                            <select id="productCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Books">Books</option>
+                                <option value="Home & Garden">Home & Garden</option>
+                                <option value="Sports">Sports</option>
+                                <option value="Toys">Toys</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <div class="error-message" id="productCategoryError">Please select a category</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productImages">Image URL</label>
+                            <input type="url" id="productImages"
+                                placeholder="https://images.unsplash.com/photo-xxx?w=300" />
+                            <div class="helper-text">Leave empty for default image. Use Unsplash or Pexels URLs.</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="productFeatured" />
+                                <span style="font-weight: 500;">Featured Product</span>
+                            </label>
+                            <div class="helper-text">Featured products appear on the homepage</div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary" id="productSubmitBtn">
+                                <i class="fas fa-save"></i> Add Product
+                            </button>
+                            <button type="reset" class="btn-secondary">
+                                <i class="fas fa-undo"></i> Reset
+                            </button>
+                            <button type="button" onclick="hideAddProductForm()" class="btn-danger">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="productsList" class="product-grid-admin">
+                    <div class="loading"><i class="fas fa-spinner"></i> Loading products...</div>
+                </div>
+            </section>
+
+            <!-- Users -->
+            <section id="section-users" class="admin-section">
+                <div class="section-header">
+                    <h2>Users</h2>
+                    <input type="text" id="userSearch" placeholder="Search users..." class="search-input"
+                        style="max-width: 300px;" />
+                </div>
+                <div id="usersList" class="order-table-container">
+                    <div class="loading"><i class="fas fa-spinner"></i> Loading users...</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Order Detail Modal -->
+    <div class="modal" id="orderDetailModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeOrderModal">&times;</span>
+            <div id="orderDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ===== ADMIN PANEL LOGIC =====
+
+        const API_URL = 'http://localhost:5000/api';
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+        let selectedOrders = new Set();
+
+        // ===== Toast =====
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ===== API Helper =====
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const currentToken = localStorage.getItem('token');
+
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                };
+                if (currentToken) {
+                    headers['Authorization'] = `Bearer ${currentToken}`;
+                }
+
+                const response = await fetch(`${API_URL}${endpoint}`, {
+                    ...options,
+                    headers
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        localStorage.removeItem('token');
+                        window.location.href = 'index.html';
+                        throw new Error('Session expired. Please login again.');
+                    }
+                    throw new Error(data.message || 'Something went wrong');
+                }
+                return data;
+            } catch (error) {
+                showToast(error.message, 'error');
+                throw error;
+            }
+        }
+
+        // ===== Check Admin Access =====
+        async function checkAdminAccess() {
+            const currentToken = localStorage.getItem('token');
+
+            if (!currentToken) {
+                window.location.href = 'index.html';
+                return false;
+            }
+
+            try {
+                token = currentToken;
+                const user = await apiCall('/auth/me');
+                currentUser = user;
+
+                if (user.role !== 'admin') {
+                    showToast('Access denied. Admin only.', 'error');
+                    setTimeout(() => window.location.href = 'index.html', 1500);
+                    return false;
+                }
+
+                document.getElementById('adminName').textContent = `${user.name} (Admin)`;
+                return true;
+            } catch (error) {
+                console.error('Auth error:', error);
+                window.location.href = 'index.html';
+                return false;
+            }
+        }
+
+        // ===== Navigation =====
+        document.querySelectorAll('.admin-menu li[data-section]').forEach(item => {
+            item.addEventListener('click', function () {
+                const section = this.dataset.section;
+                document.querySelectorAll('.admin-menu li').forEach(el => el.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.admin-section').forEach(el => el.classList.remove('active'));
+                document.getElementById(`section-${section}`).classList.add('active');
+
+                if (section === 'dashboard') loadDashboard();
+                if (section === 'orders') loadOrders();
+                if (section === 'pending-orders') loadPendingOrders();
+                if (section === 'products') loadProducts();
+                if (section === 'users') loadUsers();
+            });
+        });
+
+        // ===== Dashboard =====
+        async function loadDashboard() {
+            try {
+                const data = await apiCall('/admin/dashboard/stats');
+                const stats = data.stats;
+
+                document.getElementById('statsGrid').innerHTML = `
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value">${stats.totalOrders}</span>
+                                <span class="stat-label">Total Orders</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value">$${stats.totalRevenue.toFixed(2)}</span>
+                                <span class="stat-label">Revenue</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value">${stats.pendingOrders}</span>
+                                <span class="stat-label">Pending</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value">${stats.totalUsers}</span>
+                                <span class="stat-label">Users</span>
+                            </div>
+                        </div>
+                    `;
+
+                document.getElementById('orderBadge').textContent = stats.totalOrders || 0;
+                document.getElementById('pendingBadge').textContent = stats.pendingOrders || 0;
+
+                // Recent Orders
+                const container = document.getElementById('recentOrders');
+                if (data.recentOrders.length === 0) {
+                    container.innerHTML = '<div class="loading">No orders yet</div>';
+                    return;
+                }
+
+                container.innerHTML = `
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.recentOrders.map(order => `
+                                    <tr>
+                                        <td><strong>${order.orderNumber}</strong></td>
+                                        <td>${order.user?.name || 'N/A'}</td>
+                                        <td>$${order.totalAmount.toFixed(2)}</td>
+                                        <td><span class="status-badge ${order.orderStatus}">${order.orderStatus}</span></td>
+                                        <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+                                        <td>
+                                            <button class="btn-action btn-view" onclick="viewOrder('${order._id}')">View</button>
+                                            ${order.orderStatus === 'pending' ? `
+                                                <button class="btn-action btn-approve" onclick="approveOrder('${order._id}')">Approve</button>
+                                                <button class="btn-action btn-reject" onclick="rejectOrder('${order._id}')">Reject</button>
+                                            ` : ''}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+            } catch (error) {
+                console.error('Dashboard error:', error);
+            }
+        }
+
+        // ===== Orders =====
+        async function loadOrders() {
+            try {
+                const status = document.getElementById('orderStatusFilter').value;
+                const search = document.getElementById('orderSearch').value;
+                let url = `/admin/orders?limit=50`;
+                if (status !== 'all') url += `&status=${status}`;
+                if (search) url += `&search=${search}`;
+
+                const data = await apiCall(url);
+                const container = document.getElementById('ordersList');
+
+                if (data.orders.length === 0) {
+                    container.innerHTML = '<div class="loading">No orders found</div>';
+                    return;
+                }
+
+                container.innerHTML = `
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll()" /></th>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.orders.map(order => `
+                                    <tr>
+                                        <td><input type="checkbox" class="order-checkbox" value="${order._id}" onchange="updateSelection()" /></td>
+                                        <td><strong>${order.orderNumber}</strong></td>
+                                        <td>${order.user?.name || 'N/A'}</td>
+                                        <td>${order.items.length}</td>
+                                        <td>$${order.totalAmount.toFixed(2)}</td>
+                                        <td><span class="status-badge ${order.orderStatus}">${order.orderStatus}</span></td>
+                                        <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+                                        <td>
+                                            <div style="display: flex; flex-wrap: wrap; gap: 3px;">
+                                                <button class="btn-action btn-view" onclick="viewOrder('${order._id}')">View</button>
+                                                ${order.orderStatus === 'pending' ? `
+                                                    <button class="btn-action btn-approve" onclick="approveOrder('${order._id}')">Approve</button>
+                                                    <button class="btn-action btn-reject" onclick="rejectOrder('${order._id}')">Reject</button>
+                                                ` : ''}
+                                                ${order.orderStatus === 'confirmed' ? `
+                                                    <button class="btn-action btn-process" onclick="updateOrderStatus('${order._id}', 'processing')">Process</button>
+                                                ` : ''}
+                                                ${order.orderStatus === 'processing' ? `
+                                                    <button class="btn-action btn-shipped" onclick="updateOrderStatus('${order._id}', 'shipped')">Ship</button>
+                                                ` : ''}
+                                                ${order.orderStatus === 'shipped' ? `
+                                                    <button class="btn-action btn-delivered" onclick="updateOrderStatus('${order._id}', 'delivered')">Deliver</button>
+                                                ` : ''}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+            } catch (error) {
+                console.error('Orders error:', error);
+            }
+        }
+
+        // ===== Pending Orders =====
+        async function loadPendingOrders() {
+            try {
+                const data = await apiCall('/admin/orders?status=pending&limit=50');
+                const container = document.getElementById('pendingOrdersList');
+                document.getElementById('pendingCount').textContent = `(${data.total} pending)`;
+
+                if (data.orders.length === 0) {
+                    container.innerHTML = '<div class="loading">No pending orders 🎉</div>';
+                    return;
+                }
+
+                container.innerHTML = `
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.orders.map(order => `
+                                    <tr>
+                                        <td><strong>${order.orderNumber}</strong></td>
+                                        <td>${order.user?.name || 'N/A'}</td>
+                                        <td>${order.items.length}</td>
+                                        <td>$${order.totalAmount.toFixed(2)}</td>
+                                        <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+                                        <td>
+                                            <div style="display: flex; flex-wrap: wrap; gap: 3px;">
+                                                <button class="btn-action btn-view" onclick="viewOrder('${order._id}')">View</button>
+                                                <button class="btn-action btn-approve" onclick="approveOrder('${order._id}')">Approve</button>
+                                                <button class="btn-action btn-reject" onclick="rejectOrder('${order._id}')">Reject</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+            } catch (error) {
+                console.error('Pending orders error:', error);
+            }
+        }
+
+        // ===== Approve Order =====
+        async function approveOrder(orderId) {
+            const note = prompt('Add approval note (optional):');
+            if (note === null) return;
+
+            try {
+                await apiCall(`/admin/orders/${orderId}/approve`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ note: note || 'Approved by admin' })
+                });
+                showToast('✅ Order approved successfully!');
+                loadDashboard();
+                loadOrders();
+                loadPendingOrders();
+                closeModal('orderDetailModal');
+            } catch (error) {
+                showToast('Failed to approve order', 'error');
+            }
+        }
+
+        // ===== Reject Order =====
+        async function rejectOrder(orderId) {
+            const reason = prompt('Enter rejection reason:');
+            if (reason === null) return;
+            if (!confirm('Reject this order? Stock will be restored.')) return;
+
+            try {
+                await apiCall(`/admin/orders/${orderId}/reject`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ reason: reason || 'Rejected by admin' })
+                });
+                showToast('❌ Order rejected successfully!');
+                loadDashboard();
+                loadOrders();
+                loadPendingOrders();
+                closeModal('orderDetailModal');
+            } catch (error) {
+                showToast('Failed to reject order', 'error');
+            }
+        }
+
+        // ===== Update Order Status =====
+        async function updateOrderStatus(orderId, newStatus) {
+            const note = prompt(`Add a note for ${newStatus} (optional):`);
+            if (note === null) return;
+
+            try {
+                await apiCall(`/admin/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        status: newStatus,
+                        note: note || `Order ${newStatus} by admin`
+                    })
+                });
+                showToast(`✅ Order ${newStatus} successfully!`);
+                loadDashboard();
+                loadOrders();
+                loadPendingOrders();
+                closeModal('orderDetailModal');
+            } catch (error) {
+                showToast(`Failed to ${newStatus} order`, 'error');
+            }
+        }
+
+        // ===== View Order Detail =====
+        async function viewOrder(orderId) {
+            try {
+                const order = await apiCall(`/admin/orders/${orderId}`);
+                const content = document.getElementById('orderDetailContent');
+
+                content.innerHTML = `
+                        <div style="margin-bottom: 15px;">
+                            <h3 style="margin-bottom: 5px;">Order #${order.orderNumber}</h3>
+                            <p style="color: var(--gray); font-size: 0.9rem;">${new Date(order.createdAt).toLocaleString()}</p>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                            <div>
+                                <strong>Customer:</strong> ${order.user?.name || 'N/A'}<br />
+                                <strong>Email:</strong> ${order.user?.email || 'N/A'}
+                            </div>
+                            <div>
+                                <strong>Status:</strong> <span class="status-badge ${order.orderStatus}">${order.orderStatus}</span><br />
+                                <strong>Payment:</strong> ${order.paymentMethod.toUpperCase()} - ${order.paymentStatus}
+                            </div>
+                        </div>
+                        
+                        <div style="background: var(--light); padding: 12px; border-radius: 6px; margin-bottom: 15px;">
+                            <strong>Shipping Address:</strong><br />
+                            ${order.shippingAddress.street}<br />
+                            ${order.shippingAddress.city}, ${order.shippingAddress.state} ${order.shippingAddress.zipCode}<br />
+                            ${order.shippingAddress.country}
+                        </div>
+                        
+                        <h4 style="margin-bottom: 10px;">Items (${order.items.length})</h4>
+                        <div style="background: var(--light); padding: 10px; border-radius: 6px; margin-bottom: 15px;">
+                            ${order.items.map(item => `
+                                <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #ddd;">
+                                    <span>${item.name} × ${item.quantity}</span>
+                                    <span style="font-weight: 600;">$${(item.price * item.quantity).toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                            <div style="display: flex; justify-content: space-between; padding-top: 8px; font-weight: 700; font-size: 1.1rem;">
+                                <span>Total</span>
+                                <span style="color: var(--primary);">$${order.totalAmount.toFixed(2)}</span>
+                            </div>
+                        </div>
+                        
+                        ${order.statusHistory && order.statusHistory.length > 0 ? `
+                            <h4 style="margin-bottom: 10px;">Status History</h4>
+                            <div style="background: var(--light); padding: 10px; border-radius: 6px; margin-bottom: 15px;">
+                                ${order.statusHistory.map(entry => `
+                                    <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #ddd; font-size: 0.9rem;">
+                                        <span><span class="status-badge ${entry.status}">${entry.status}</span></span>
+                                        <span style="color: var(--gray);">${new Date(entry.timestamp).toLocaleString()}</span>
+                                        ${entry.note ? `<span style="color: var(--gray);">${entry.note}</span>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        
+                        <div class="detail-actions">
+                            ${order.orderStatus === 'pending' ? `
+                                <button class="btn-approve" onclick="approveOrder('${order._id}')"><i class="fas fa-check"></i> Approve</button>
+                                <button class="btn-reject" onclick="rejectOrder('${order._id}')"><i class="fas fa-times"></i> Reject</button>
+                            ` : ''}
+                            ${order.orderStatus === 'confirmed' ? `
+                                <button class="btn-process" onclick="updateOrderStatus('${order._id}', 'processing')"><i class="fas fa-cogs"></i> Process</button>
+                            ` : ''}
+                            ${order.orderStatus === 'processing' ? `
+                                <button class="btn-shipped" onclick="updateOrderStatus('${order._id}', 'shipped')"><i class="fas fa-truck"></i> Ship</button>
+                            ` : ''}
+                            ${order.orderStatus === 'shipped' ? `
+                                <button class="btn-delivered" onclick="updateOrderStatus('${order._id}', 'delivered')"><i class="fas fa-check-circle"></i> Deliver</button>
+                            ` : ''}
+                            <button onclick="closeModal('orderDetailModal')" class="btn-secondary">Close</button>
+                        </div>
+                    `;
+
+                document.getElementById('orderDetailModal').classList.add('active');
+            } catch (error) {
+                showToast('Failed to load order', 'error');
+                console.error('View order error:', error);
+            }
+        }
+
+        // ===== Bulk Actions =====
+        async function bulkAction(action) {
+            const orderIds = Array.from(selectedOrders);
+            if (orderIds.length === 0) {
+                showToast('No orders selected', 'error');
+                return;
+            }
+
+            if (!confirm(`${action} ${orderIds.length} orders?`)) return;
+
+            try {
+                const result = await apiCall('/admin/orders/bulk-action', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        orderIds,
+                        action,
+                        note: `Bulk ${action} by admin`
+                    })
+                });
+                showToast(`✅ ${result.message}`);
+                clearSelection();
+                loadDashboard();
+                loadOrders();
+                loadPendingOrders();
+            } catch (error) {
+                showToast('Bulk action failed', 'error');
+            }
+        }
+
+        // ===== Selection =====
+        function toggleSelectAll() {
+            const checkboxes = document.querySelectorAll('.order-checkbox');
+            const selectAll = document.getElementById('selectAll');
+            if (!selectAll) return;
+            checkboxes.forEach(cb => cb.checked = selectAll.checked);
+            updateSelection();
+        }
+
+        function updateSelection() {
+            const checkboxes = document.querySelectorAll('.order-checkbox:checked');
+            selectedOrders = new Set(Array.from(checkboxes).map(cb => cb.value));
+
+            const bulkActions = document.getElementById('bulkActions');
+            const selectedCount = document.getElementById('selectedCount');
+            if (selectedCount) selectedCount.textContent = selectedOrders.size;
+
+            if (bulkActions) {
+                if (selectedOrders.size > 0) {
+                    bulkActions.classList.add('show');
+                } else {
+                    bulkActions.classList.remove('show');
+                }
+            }
+        }
+
+        function clearSelection() {
+            document.querySelectorAll('.order-checkbox').forEach(cb => cb.checked = false);
+            selectedOrders.clear();
+            const bulkActions = document.getElementById('bulkActions');
+            if (bulkActions) bulkActions.classList.remove('show');
+            const selectAll = document.getElementById('selectAll');
+            if (selectAll) selectAll.checked = false;
+        }
+
+        // ============================================
+        // ===== PRODUCT MANAGEMENT =====
+        // ============================================
+
+        // ===== Show Add Product Form =====
+        function showAddProductForm() {
+            const container = document.getElementById('productFormContainer');
+            const form = document.getElementById('productForm');
+            const submitBtn = document.getElementById('productSubmitBtn');
+            const title = document.getElementById('productFormTitle');
+
+            // Reset form
+            form.reset();
+            document.getElementById('productId').value = '';
+            title.textContent = 'Add New Product';
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Add Product';
+
+            // Clear errors
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.form-group input, .form-group select, .form-group textarea')
+                .forEach(el => el.classList.remove('error'));
+
+            // Show form
+            container.classList.add('active');
+
+            // Scroll to form
+            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ===== Hide Add Product Form =====
+        function hideAddProductForm() {
+            const container = document.getElementById('productFormContainer');
+            container.classList.remove('active');
+        }
+
+        // ===== Load Products =====
+        async function loadProducts() {
+            try {
+                const data = await apiCall('/admin/products?limit=50');
+                const container = document.getElementById('productsList');
+
+                if (data.products.length === 0) {
+                    container.innerHTML = `
+                            <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; background: white; border-radius: var(--radius);">
+                                <i class="fas fa-box-open" style="font-size: 4rem; color: #ccc; display: block; margin-bottom: 15px;"></i>
+                                <h3 style="color: var(--gray);">No Products Yet</h3>
+                                <p style="color: var(--gray); margin-bottom: 15px;">Start adding your first product!</p>
+                                <button onclick="showAddProductForm()" class="btn-primary">
+                                    <i class="fas fa-plus"></i> Add Product
+                                </button>
+                            </div>
+                        `;
+                    return;
+                }
+
+                container.innerHTML = data.products.map(product => `
+                        <div class="product-card-admin">
+                            <img src="${product.images[0] || 'https://via.placeholder.com/300x300/e9ecef/6c757d?text=Product'}" 
+                                 alt="${product.name}" 
+                                 onerror="this.src='https://via.placeholder.com/300x300/e9ecef/6c757d?text=Product'" />
+                            <div class="product-info">
+                                <div class="product-name">${product.name}</div>
+                                <div class="product-price">$${product.price.toFixed(2)}</div>
+                                <div class="product-stock">📦 Stock: ${product.stock}</div>
+                                <div style="font-size: 0.8rem; color: var(--gray); margin-top: 3px;">${product.category}</div>
+                                ${product.isFeatured ? '<span style="color: var(--primary); font-size: 0.8rem;">★ Featured</span>' : ''}
+                            </div>
+                            <div class="product-actions">
+                                <button class="btn-action btn-edit" onclick="editProduct('${product._id}')">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn-action btn-delete" style="background: var(--danger); color: white;" onclick="deleteProduct('${product._id}')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+            } catch (error) {
+                console.error('Products error:', error);
+                document.getElementById('productsList').innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--danger);">
+                            <i class="fas fa-exclamation-circle" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                            Failed to load products. Please refresh.
+                        </div>
+                    `;
+            }
+        }
+
+        // ===== Edit Product =====
+        async function editProduct(productId) {
+            try {
+                const data = await apiCall(`/admin/products?limit=100`);
+                const product = data.products.find(p => p._id === productId);
+
+                if (!product) {
+                    showToast('Product not found', 'error');
+                    return;
+                }
+
+                const container = document.getElementById('productFormContainer');
+                const title = document.getElementById('productFormTitle');
+                const submitBtn = document.getElementById('productSubmitBtn');
+
+                // Fill form
+                document.getElementById('productId').value = product._id;
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productDescription').value = product.description;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productStock').value = product.stock;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('productImages').value = product.images[0] || '';
+                document.getElementById('productFeatured').checked = product.isFeatured;
+
+                // Update title and button
+                title.textContent = 'Edit Product';
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Update Product';
+
+                // Show form
+                container.classList.add('active');
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                // Clear errors
+                document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+                document.querySelectorAll('.form-group input, .form-group select, .form-group textarea')
+                    .forEach(el => el.classList.remove('error'));
+
+            } catch (error) {
+                showToast('Failed to load product', 'error');
+            }
+        }
+
+        // ===== Delete Product =====
+        async function deleteProduct(productId) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+
+            try {
+                await apiCall(`/admin/products/${productId}`, { method: 'DELETE' });
+                showToast('✅ Product deleted successfully!');
+                loadProducts();
+            } catch (error) {
+                showToast('Failed to delete product', 'error');
+            }
+        }
+
+        // ===== Product Form Submit =====
+        document.getElementById('productForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            // Get form values
+            const productId = document.getElementById('productId').value;
+            const name = document.getElementById('productName').value.trim();
+            const description = document.getElementById('productDescription').value.trim();
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const category = document.getElementById('productCategory').value;
+            const images = document.getElementById('productImages').value.trim();
+            const isFeatured = document.getElementById('productFeatured').checked;
+
+            // Validate
+            let isValid = true;
+
+            if (!name) {
+                document.getElementById('productName').classList.add('error');
+                document.getElementById('productNameError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('productName').classList.remove('error');
+                document.getElementById('productNameError').classList.remove('show');
+            }
+
+            if (!description) {
+                document.getElementById('productDescription').classList.add('error');
+                document.getElementById('productDescriptionError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('productDescription').classList.remove('error');
+                document.getElementById('productDescriptionError').classList.remove('show');
+            }
+
+            if (!price || price <= 0) {
+                document.getElementById('productPrice').classList.add('error');
+                document.getElementById('productPriceError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('productPrice').classList.remove('error');
+                document.getElementById('productPriceError').classList.remove('show');
+            }
+
+            if (!stock || stock < 0) {
+                document.getElementById('productStock').classList.add('error');
+                document.getElementById('productStockError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('productStock').classList.remove('error');
+                document.getElementById('productStockError').classList.remove('show');
+            }
+
+            if (!category) {
+                document.getElementById('productCategory').classList.add('error');
+                document.getElementById('productCategoryError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('productCategory').classList.remove('error');
+                document.getElementById('productCategoryError').classList.remove('show');
+            }
+
+            if (!isValid) {
+                showToast('Please fix all errors', 'error');
+                return;
+            }
+
+            // Prepare data
+            const productData = {
+                name,
+                description,
+                price,
+                stock,
+                category,
+                images: images ? [images] : ['https://via.placeholder.com/300x300/e9ecef/6c757d?text=Product'],
+                isFeatured
+            };
+
+            const submitBtn = document.getElementById('productSubmitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            try {
+                let response;
+                if (productId) {
+                    // Update existing product
+                    response = await apiCall(`/admin/products/${productId}`, {
+                        method: 'PUT',
+                        body: JSON.stringify(productData)
+                    });
+                    showToast('✅ Product updated successfully!');
+                } else {
+                    // Create new product
+                    response = await apiCall('/admin/products', {
+                        method: 'POST',
+                        body: JSON.stringify(productData)
+                    });
+                    showToast('✅ Product created successfully!');
+                }
+
+                // Reset form and hide
+                hideAddProductForm();
+                loadProducts();
+
+            } catch (error) {
+                showToast('Failed to save product', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = productId ?
+                    '<i class="fas fa-save"></i> Update Product' :
+                    '<i class="fas fa-save"></i> Add Product';
+            }
+        });
+
+        // ===== Users =====
+        async function loadUsers() {
+            try {
+                const search = document.getElementById('userSearch').value;
+                let url = '/admin/users?limit=50';
+                if (search) url += `&search=${search}`;
+
+                const data = await apiCall(url);
+                const container = document.getElementById('usersList');
+
+                if (data.users.length === 0) {
+                    container.innerHTML = '<div class="loading">No users</div>';
+                    return;
+                }
+
+                container.innerHTML = `
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.users.map(user => `
+                                    <tr>
+                                        <td><strong>${user.name}</strong></td>
+                                        <td>${user.email}</td>
+                                        <td><span class="status-badge ${user.role}">${user.role}</span></td>
+                                        <td>${user.isActive ? '✅ Active' : '❌ Inactive'}</td>
+                                        <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                                        <td>
+                                            <button class="btn-action btn-edit" onclick="toggleUserStatus('${user._id}', ${user.isActive})">
+                                                ${user.isActive ? 'Deactivate' : 'Activate'}
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+            } catch (error) {
+                console.error('Users error:', error);
+            }
+        }
+
+        async function toggleUserStatus(userId, isActive) {
+            const action = isActive ? 'deactivate' : 'activate';
+            if (!confirm(`${action} this user?`)) return;
+            try {
+                await apiCall(`/admin/users/${userId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ isActive: !isActive })
+                });
+                showToast(`User ${action}d successfully!`);
+                loadUsers();
+            } catch (error) {
+                showToast('Failed to update user', 'error');
+            }
+        }
+
+        // ===== Modal Controls =====
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        document.getElementById('closeOrderModal').addEventListener('click', () => closeModal('orderDetailModal'));
+
+        // ===== Event Listeners =====
+        const statusFilter = document.getElementById('orderStatusFilter');
+        if (statusFilter) statusFilter.addEventListener('change', loadOrders);
+
+        const orderSearch = document.getElementById('orderSearch');
+        if (orderSearch) orderSearch.addEventListener('input', loadOrders);
+
+        const userSearch = document.getElementById('userSearch');
+        if (userSearch) userSearch.addEventListener('input', loadUsers);
+
+        // ===== Handle Logout =====
+        function handleLogout() {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        }
+
+        // ===== Initialize =====
+        (async function init() {
+            const hasAccess = await checkAdminAccess();
+            if (hasAccess) {
+                loadDashboard();
+                setInterval(loadDashboard, 30000);
+            }
+        })();
+
+        // ===== EXPOSE FUNCTIONS GLOBALLY =====
+        window.approveOrder = approveOrder;
+        window.rejectOrder = rejectOrder;
+        window.updateOrderStatus = updateOrderStatus;
+        window.viewOrder = viewOrder;
+        window.bulkAction = bulkAction;
+        window.toggleSelectAll = toggleSelectAll;
+        window.updateSelection = updateSelection;
+        window.clearSelection = clearSelection;
+        window.showAddProductForm = showAddProductForm;
+        window.hideAddProductForm = hideAddProductForm;
+        window.editProduct = editProduct;
+        window.deleteProduct = deleteProduct;
+        window.toggleUserStatus = toggleUserStatus;
+        window.closeModal = closeModal;
+        window.handleLogout = handleLogout;
+        window.loadOrders = loadOrders;
+        window.loadPendingOrders = loadPendingOrders;
+        window.loadProducts = loadProducts;
+        window.loadUsers = loadUsers;
+        window.loadDashboard = loadDashboard;
+    </script>
+</body>
+
+</html>

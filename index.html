@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShopVerse - Premium E-Commerce</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <!-- Stripe JS -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <!-- Razorpay JS -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        /* ===== PROFILE DROPDOWN STYLES ===== */
+        .nav-user-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .nav-user-menu .user-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--light);
+            border: 2px solid transparent;
+            font-weight: 500;
+            color: var(--dark);
+            text-decoration: none;
+        }
+
+        .nav-user-menu .user-dropdown-toggle:hover {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .nav-user-menu .user-dropdown-toggle img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .nav-user-menu .user-dropdown-toggle .user-name {
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .nav-user-menu .user-dropdown-toggle .dropdown-arrow {
+            font-size: 0.7rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-user-menu .user-dropdown-toggle.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .nav-user-menu .user-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-hover);
+            min-width: 220px;
+            padding: 8px 0;
+            display: none;
+            z-index: 1000;
+            border: 1px solid var(--gray-light);
+        }
+
+        .nav-user-menu .user-dropdown-menu.show {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-user-menu .user-dropdown-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px;
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+        .nav-user-menu .user-dropdown-menu .dropdown-item:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .nav-user-menu .user-dropdown-menu .dropdown-item i {
+            width: 20px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        .nav-user-menu .user-dropdown-menu .dropdown-item:hover i {
+            color: var(--primary);
+        }
+
+        .nav-user-menu .user-dropdown-menu .dropdown-divider {
+            height: 1px;
+            background: var(--gray-light);
+            margin: 5px 0;
+        }
+
+        .nav-user-menu .user-dropdown-menu .dropdown-item.logout-item {
+            color: var(--danger);
+        }
+
+        .nav-user-menu .user-dropdown-menu .dropdown-item.logout-item:hover {
+            background: #f8d7da;
+            color: var(--danger);
+        }
+
+        .nav-user-menu .user-dropdown-menu .dropdown-item.logout-item:hover i {
+            color: var(--danger);
+        }
+
+        .nav-user-menu .user-dropdown-menu .dropdown-header {
+            padding: 10px 20px 5px;
+            font-size: 0.75rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        /* ===== CART ICON STYLES ===== */
+        .nav-cart-icon {
+            position: relative;
+            display: inline-block;
+        }
+
+        .nav-cart-icon a {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 50px;
+            transition: var(--transition);
+            color: var(--dark);
+            font-size: 1.2rem;
+            position: relative;
+        }
+
+        .nav-cart-icon a:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .nav-cart-icon .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            min-width: 18px;
+            text-align: center;
+            display: none;
+        }
+
+        .nav-cart-icon .cart-badge.show {
+            display: inline;
+        }
+
+        /* ===== ADMIN BADGE ===== */
+        .admin-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 0.55rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== ADMIN MENU ITEM ===== */
+        .admin-menu-item {
+            color: var(--primary) !important;
+            font-weight: 600 !important;
+        }
+
+        .admin-menu-item i {
+            color: var(--primary) !important;
+        }
+
+        .admin-menu-item:hover {
+            background: #eef0ff !important;
+        }
+
+        /* ===== ROLE SELECTION ===== */
+        .role-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 10px 0 15px;
+        }
+
+        .role-option {
+            padding: 15px;
+            border: 2px solid var(--gray-light);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .role-option:hover {
+            border-color: var(--primary);
+            background: #f8f9ff;
+        }
+
+        .role-option.selected {
+            border-color: var(--primary);
+            background: #eef0ff;
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        .role-option i {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 8px;
+            color: var(--gray);
+        }
+
+        .role-option.selected i {
+            color: var(--primary);
+        }
+
+        .role-option .role-name {
+            font-weight: 600;
+            font-size: 1rem;
+            display: block;
+        }
+
+        .role-option .role-desc {
+            font-size: 0.8rem;
+            color: var(--gray);
+            display: block;
+            margin-top: 3px;
+        }
+
+        .role-option input[type="radio"] {
+            display: none;
+        }
+
+        /* ===== SIGNUP SECTION ===== */
+        .signup-section {
+            padding: 60px 0;
+            background: linear-gradient(135deg, #f5f7ff 0%, #eef0ff 100%);
+            display: none;
+            min-height: 80vh;
+        }
+
+        .signup-section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .signup-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .signup-info h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .signup-info p {
+            color: var(--gray);
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+
+        .signup-benefits {
+            list-style: none;
+            padding: 0;
+        }
+
+        .signup-benefits li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .signup-benefits li i {
+            color: var(--primary);
+            font-size: 1.2rem;
+            width: 24px;
+        }
+
+        .signup-form-wrapper {
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .signup-form-wrapper h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .signup-form-wrapper .form-subtitle {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+
+        .signup-form-wrapper .form-group {
+            margin-bottom: 18px;
+        }
+
+        .signup-form-wrapper .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .signup-form-wrapper .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .signup-form-wrapper .form-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        .signup-form-wrapper .form-group input.error {
+            border-color: var(--danger);
+        }
+
+        .signup-form-wrapper .form-group .error-message {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .signup-form-wrapper .form-group .error-message.show {
+            display: block;
+        }
+
+        .signup-form-wrapper .btn-primary {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+        }
+
+        .signup-form-wrapper .login-link {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--gray);
+        }
+
+        .signup-form-wrapper .login-link a {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .signup-form-wrapper .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .signup-form-wrapper .password-hint {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+
+        .signup-form-wrapper .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            margin-top: 8px;
+            background: var(--gray-light);
+            transition: var(--transition);
+        }
+
+        .signup-form-wrapper .password-strength.weak {
+            background: var(--danger);
+            width: 33%;
+        }
+
+        .signup-form-wrapper .password-strength.medium {
+            background: var(--warning);
+            width: 66%;
+        }
+
+        .signup-form-wrapper .password-strength.strong {
+            background: var(--success);
+            width: 100%;
+        }
+
+        /* ===== HIDE SECTIONS ===== */
+        .hero.hidden,
+        .categories.hidden,
+        .products.hidden {
+            display: none;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .nav-user-menu .user-dropdown-menu {
+                position: static;
+                box-shadow: none;
+                border: none;
+                padding-left: 20px;
+            }
+
+            .nav-user-menu .user-dropdown-toggle {
+                background: transparent;
+                padding: 5px 0;
+            }
+
+            .nav-user-menu .user-dropdown-toggle:hover {
+                background: transparent;
+                border-color: transparent;
+            }
+
+            .signup-container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .signup-info h2 {
+                font-size: 2rem;
+            }
+
+            .signup-form-wrapper {
+                padding: 25px;
+            }
+
+            .role-selection {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .signup-info h2 {
+                font-size: 1.6rem;
+            }
+
+            .signup-form-wrapper {
+                padding: 20px;
+            }
+
+            .role-selection {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="nav-logo">
+                <i class="fas fa-store"></i>
+                <span>ShopVerse</span>
+            </a>
+
+            <div class="nav-search">
+                <input type="text" id="searchInput" placeholder="Search products..." />
+                <button id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" id="homeLink">Home</a></li>
+                <li><a href="#products" id="productsLink">Products</a></li>
+                <li><a href="#categories" id="categoriesLink">Categories</a></li>
+                <li><a href="#" id="signupNavLink">Sign Up</a></li>
+                <li class="auth-links" id="authLinks">
+                    <!-- Dynamic auth links -->
+                </li>
+                <!-- ✅ Cart Icon with Badge -->
+                <li class="nav-cart-icon">
+                    <a href="#" id="cartBtn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cartCount">0</span>
+                    </a>
+                </li>
+            </ul>
+
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <!-- Hero Section with Slider -->
+    <section class="hero" id="heroSection">
+        <div class="container hero-content">
+            <div class="hero-text">
+                <h1>Discover Amazing Products</h1>
+                <p>Shop the latest trends in electronics, fashion, and more. Quality products at the best prices.</p>
+                <div class="hero-buttons">
+                    <a href="#products" class="btn-primary">Shop Now</a>
+                    <a href="#" class="btn-secondary" id="heroSignupBtn">Join Now</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="slider-container">
+                    <div class="slider-wrapper" id="heroSlider">
+                        <div class="slide active">
+                            <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=600&h=400&fit=crop"
+                                alt="Online Shopping" />
+                        </div>
+                        <div class="slide">
+                            <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&h=400&fit=crop"
+                                alt="Shopping Bags" />
+                        </div>
+                        <div class="slide">
+                            <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=600&h=400&fit=crop"
+                                alt="E-commerce" />
+                        </div>
+                    </div>
+                    <!-- Slider Controls -->
+                    <button class="slider-btn prev-btn" onclick="prevSlide()">&#10094;</button>
+                    <button class="slider-btn next-btn" onclick="nextSlide()">&#10095;</button>
+                    <!-- Dots/Indicators -->
+                    <div class="slider-dots">
+                        <span class="dot active" onclick="goToSlide(0)"></span>
+                        <span class="dot" onclick="goToSlide(1)"></span>
+                        <span class="dot" onclick="goToSlide(2)"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories" id="categoriesSection">
+        <div class="container">
+            <h2 class="section-title">Shop by Category</h2>
+            <div class="category-grid" id="categoryGrid">
+                <div class="category-card" data-category="Electronics">
+                    <i class="fas fa-laptop"></i>
+                    <span>Electronics</span>
+                </div>
+                <div class="category-card" data-category="Clothing">
+                    <i class="fas fa-tshirt"></i>
+                    <span>Clothing</span>
+                </div>
+                <div class="category-card" data-category="Books">
+                    <i class="fas fa-book"></i>
+                    <span>Books</span>
+                </div>
+                <div class="category-card" data-category="Home & Garden">
+                    <i class="fas fa-home"></i>
+                    <span>Home & Garden</span>
+                </div>
+                <div class="category-card" data-category="Sports">
+                    <i class="fas fa-running"></i>
+                    <span>Sports</span>
+                </div>
+                <div class="category-card" data-category="Toys">
+                    <i class="fas fa-gamepad"></i>
+                    <span>Toys</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Signup Section with Role Selection -->
+    <section class="signup-section" id="signupSection">
+        <div class="signup-container">
+            <div class="signup-info">
+                <h2>Create Your Account</h2>
+                <p>Join ShopVerse today and enjoy a seamless shopping experience with exclusive benefits.</p>
+                <ul class="signup-benefits">
+                    <li><i class="fas fa-check-circle"></i> Fast & Secure Checkout</li>
+                    <li><i class="fas fa-check-circle"></i> Track Your Orders in Real-Time</li>
+                    <li><i class="fas fa-check-circle"></i> Exclusive Member Discounts</li>
+                    <li><i class="fas fa-check-circle"></i> Personalized Recommendations</li>
+                    <li><i class="fas fa-check-circle"></i> 24/7 Customer Support</li>
+                </ul>
+                <button class="btn-secondary" id="backToHomeBtn" style="margin-top: 20px;">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </button>
+            </div>
+            <div class="signup-form-wrapper">
+                <h3>Get Started</h3>
+                <p class="form-subtitle">Create your free account in seconds</p>
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" placeholder="Enter your full name" required />
+                        <div class="error-message" id="signupNameError">Please enter your name</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email Address</label>
+                        <input type="email" id="signupEmail" placeholder="Enter your email address" required />
+                        <div class="error-message" id="signupEmailError">Please enter a valid email</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" placeholder="Create a password (min 6 characters)"
+                            required />
+                        <div class="password-hint">Must be at least 6 characters</div>
+                        <div class="password-strength" id="passwordStrength"></div>
+                        <div class="error-message" id="signupPasswordError">Password must be at least 6 characters</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupConfirmPassword">Confirm Password</label>
+                        <input type="password" id="signupConfirmPassword" placeholder="Confirm your password"
+                            required />
+                        <div class="error-message" id="signupConfirmError">Passwords do not match</div>
+                    </div>
+
+                    <!-- Role Selection -->
+                    <div class="form-group">
+                        <label>Account Type</label>
+                        <div class="role-selection">
+                            <label class="role-option selected" id="roleUser">
+                                <input type="radio" name="role" value="user" checked />
+                                <i class="fas fa-user"></i>
+                                <span class="role-name">User</span>
+                                <span class="role-desc">Shop & track orders</span>
+                            </label>
+                            <label class="role-option" id="roleAdmin">
+                                <input type="radio" name="role" value="admin" />
+                                <i class="fas fa-user-shield"></i>
+                                <span class="role-name">Admin</span>
+                                <span class="role-desc">Manage store & orders</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="signupSubmitBtn">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                    <div class="login-link">
+                        Already have an account? <a href="#" id="switchToLoginFromSignup">Login</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="products" id="productsSection">
+        <div class="container">
+            <h2 class="section-title">Featured Products</h2>
+            <div class="product-grid" id="productGrid">
+                <!-- Products will be loaded here -->
+            </div>
+            <div class="loading" id="loading">Loading products...</div>
+        </div>
+    </section>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content cart-modal">
+            <span class="close-modal" id="closeCart">&times;</span>
+            <h2>Your Cart</h2>
+            <div id="cartItems">
+                <p class="empty-cart">Your cart is empty</p>
+            </div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <button class="btn-primary checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content auth-modal">
+            <span class="close-modal" id="closeLogin">&times;</span>
+            <h2>Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="Enter your email" />
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter your password" />
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+                <p class="auth-switch">Don't have an account? <a href="#" id="switchToRegister">Sign Up</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content auth-modal">
+            <span class="close-modal" id="closeRegister">&times;</span>
+            <h2>Create Account</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerName">Full Name</label>
+                    <input type="text" id="registerName" required placeholder="Enter your name" />
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" required placeholder="Enter your email" />
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" required
+                        placeholder="Create a password (min 6 chars)" />
+                </div>
+                <button type="submit" class="btn-primary">Create Account</button>
+                <p class="auth-switch">Already have an account? <a href="#" id="switchToLogin">Login</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content checkout-modal">
+            <span class="close-modal" id="closeCheckout">&times;</span>
+            <h2>Checkout</h2>
+            <form id="checkoutForm">
+                <div class="form-group">
+                    <label for="addressStreet">Street Address</label>
+                    <input type="text" id="addressStreet" required placeholder="Enter your street address" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="addressCity">City</label>
+                        <input type="text" id="addressCity" required placeholder="City" />
+                    </div>
+                    <div class="form-group">
+                        <label for="addressState">State</label>
+                        <input type="text" id="addressState" required placeholder="State" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="addressZip">Zip Code</label>
+                        <input type="text" id="addressZip" required placeholder="Zip Code" />
+                    </div>
+                    <div class="form-group">
+                        <label for="addressCountry">Country</label>
+                        <input type="text" id="addressCountry" required placeholder="Country" />
+                    </div>
+                </div>
+                <div class="payment-methods">
+                    <h3>Payment Method</h3>
+                    <div class="payment-option">
+                        <input type="radio" name="paymentMethod" value="stripe" id="stripePay" checked />
+                        <label for="stripePay">Credit Card (Stripe)</label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" name="paymentMethod" value="razorpay" id="razorpayPay" />
+                        <label for="razorpayPay">UPI / Cards (Razorpay)</label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" name="paymentMethod" value="cod" id="codPay" />
+                        <label for="codPay">Cash on Delivery</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" id="placeOrderBtn">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>ShopVerse</h3>
+                <p>Your one-stop shop for quality products at the best prices.</p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/santanu.mandal.1447342"><i class="fab fa-facebook"></i></a>
+                    <a href="https://www.linkedin.com/in/santanu-mandal-18b021248/"><i class="fab fa-linkedin"></i></a>
+                    <a href="https://github.com/Santanumandal345"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="orders.html">My Orders</a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="admin.html">Admin Panel</a></li>
+                    <li><a href="#" id="footerSignupLink">Sign Up</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact Info</h4>
+                <p><i class="fas fa-envelope"></i> support@shopverse.com</p>
+                <p><i class="fas fa-phone"></i> +91 7001540481</p>
+                <p><i class="fas fa-map-marker-alt"></i> Saralia,Bankura,West Bengal,722152</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 ShopVerse. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Signup Script -->
+    <script>
+        // ===== ROLE SELECTION =====
+        const roleUser = document.getElementById('roleUser');
+        const roleAdmin = document.getElementById('roleAdmin');
+        let selectedRole = 'user';
+
+        if (roleUser && roleAdmin) {
+            roleUser.addEventListener('click', function () {
+                this.classList.add('selected');
+                roleAdmin.classList.remove('selected');
+                document.querySelector('input[name="role"][value="user"]').checked = true;
+                selectedRole = 'user';
+            });
+
+            roleAdmin.addEventListener('click', function () {
+                this.classList.add('selected');
+                roleUser.classList.remove('selected');
+                document.querySelector('input[name="role"][value="admin"]').checked = true;
+                selectedRole = 'admin';
+            });
+        }
+
+        // ===== SHOW/HIDE SIGNUP SECTION =====
+        const signupSection = document.getElementById('signupSection');
+        const heroSection = document.getElementById('heroSection');
+        const categoriesSection = document.getElementById('categoriesSection');
+        const productsSection = document.getElementById('productsSection');
+        const signupNavLink = document.getElementById('signupNavLink');
+        const heroSignupBtn = document.getElementById('heroSignupBtn');
+        const backToHomeBtn = document.getElementById('backToHomeBtn');
+        const footerSignupLink = document.getElementById('footerSignupLink');
+        const homeLink = document.getElementById('homeLink');
+        const productsLink = document.getElementById('productsLink');
+        const categoriesLink = document.getElementById('categoriesLink');
+
+        function showSignup() {
+            if (signupSection) signupSection.classList.add('active');
+            if (heroSection) heroSection.classList.add('hidden');
+            if (categoriesSection) categoriesSection.classList.add('hidden');
+            if (productsSection) productsSection.classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            if (signupNavLink) signupNavLink.classList.add('active');
+        }
+
+        function showHome() {
+            if (signupSection) signupSection.classList.remove('active');
+            if (heroSection) heroSection.classList.remove('hidden');
+            if (categoriesSection) categoriesSection.classList.remove('hidden');
+            if (productsSection) productsSection.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            if (homeLink) homeLink.classList.add('active');
+        }
+
+        // Sign up triggers
+        if (signupNavLink) {
+            signupNavLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (signupSection && signupSection.classList.contains('active')) {
+                    showHome();
+                } else {
+                    showSignup();
+                }
+            });
+        }
+
+        if (heroSignupBtn) {
+            heroSignupBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                showSignup();
+            });
+        }
+
+        if (footerSignupLink) {
+            footerSignupLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                showSignup();
+            });
+        }
+
+        if (backToHomeBtn) {
+            backToHomeBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                showHome();
+            });
+        }
+
+        if (homeLink) {
+            homeLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                showHome();
+            });
+        }
+
+        if (productsLink) {
+            productsLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (signupSection && signupSection.classList.contains('active')) {
+                    showHome();
+                    setTimeout(() => {
+                        document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 300);
+                } else {
+                    document.getElementById('productsSection')?.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        }
+
+        if (categoriesLink) {
+            categoriesLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (signupSection && signupSection.classList.contains('active')) {
+                    showHome();
+                    setTimeout(() => {
+                        document.getElementById('categoriesSection')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 300);
+                } else {
+                    document.getElementById('categoriesSection')?.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        }
+
+        // ===== SIGNUP FORM =====
+        document.addEventListener('DOMContentLoaded', function () {
+            const signupForm = document.getElementById('signupForm');
+            const signupName = document.getElementById('signupName');
+            const signupEmail = document.getElementById('signupEmail');
+            const signupPassword = document.getElementById('signupPassword');
+            const signupConfirmPassword = document.getElementById('signupConfirmPassword');
+            const signupSubmitBtn = document.getElementById('signupSubmitBtn');
+            const passwordStrength = document.getElementById('passwordStrength');
+
+            const nameError = document.getElementById('signupNameError');
+            const emailError = document.getElementById('signupEmailError');
+            const passwordError = document.getElementById('signupPasswordError');
+            const confirmError = document.getElementById('signupConfirmError');
+
+            // Password Strength
+            if (signupPassword && passwordStrength) {
+                signupPassword.addEventListener('input', function () {
+                    const password = this.value;
+                    let strength = 0;
+                    if (password.length >= 6) strength++;
+                    if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+                    if (password.match(/\d/)) strength++;
+                    if (password.match(/[^a-zA-Z\d]/)) strength++;
+
+                    passwordStrength.className = 'password-strength';
+                    if (password.length === 0) {
+                        passwordStrength.style.width = '0';
+                        return;
+                    }
+                    if (strength <= 1) {
+                        passwordStrength.className = 'password-strength weak';
+                    } else if (strength <= 2) {
+                        passwordStrength.className = 'password-strength medium';
+                    } else {
+                        passwordStrength.className = 'password-strength strong';
+                    }
+                });
+            }
+
+            // Validation
+            function validateSignupForm() {
+                let isValid = true;
+
+                if (!signupName.value.trim() || signupName.value.trim().length < 2) {
+                    signupName.classList.add('error');
+                    if (nameError) nameError.classList.add('show');
+                    isValid = false;
+                } else {
+                    signupName.classList.remove('error');
+                    if (nameError) nameError.classList.remove('show');
+                }
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(signupEmail.value.trim())) {
+                    signupEmail.classList.add('error');
+                    if (emailError) emailError.classList.add('show');
+                    isValid = false;
+                } else {
+                    signupEmail.classList.remove('error');
+                    if (emailError) emailError.classList.remove('show');
+                }
+
+                if (signupPassword.value.length < 6) {
+                    signupPassword.classList.add('error');
+                    if (passwordError) passwordError.classList.add('show');
+                    isValid = false;
+                } else {
+                    signupPassword.classList.remove('error');
+                    if (passwordError) passwordError.classList.remove('show');
+                }
+
+                if (signupConfirmPassword.value !== signupPassword.value) {
+                    signupConfirmPassword.classList.add('error');
+                    if (confirmError) confirmError.classList.add('show');
+                    isValid = false;
+                } else {
+                    signupConfirmPassword.classList.remove('error');
+                    if (confirmError) confirmError.classList.remove('show');
+                }
+
+                return isValid;
+            }
+
+            // Real-time validation
+            if (signupName) {
+                signupName.addEventListener('input', function () {
+                    if (this.value.trim() && this.value.trim().length >= 2) {
+                        this.classList.remove('error');
+                        if (nameError) nameError.classList.remove('show');
+                    }
+                });
+            }
+
+            if (signupEmail) {
+                signupEmail.addEventListener('input', function () {
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (emailRegex.test(this.value.trim())) {
+                        this.classList.remove('error');
+                        if (emailError) emailError.classList.remove('show');
+                    }
+                });
+            }
+
+            if (signupPassword) {
+                signupPassword.addEventListener('input', function () {
+                    if (this.value.length >= 6) {
+                        this.classList.remove('error');
+                        if (passwordError) passwordError.classList.remove('show');
+                    }
+                    if (signupConfirmPassword.value && signupConfirmPassword.value === this.value) {
+                        signupConfirmPassword.classList.remove('error');
+                        if (confirmError) confirmError.classList.remove('show');
+                    }
+                });
+            }
+
+            if (signupConfirmPassword) {
+                signupConfirmPassword.addEventListener('input', function () {
+                    if (this.value === signupPassword.value) {
+                        this.classList.remove('error');
+                        if (confirmError) confirmError.classList.remove('show');
+                    } else {
+                        this.classList.add('error');
+                        if (confirmError) confirmError.classList.add('show');
+                    }
+                });
+            }
+
+            // Submit
+            if (signupForm) {
+                signupForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    if (!validateSignupForm()) {
+                        showToast('Please fix the errors in the form', 'error');
+                        return;
+                    }
+
+                    const name = signupName.value.trim();
+                    const email = signupEmail.value.trim();
+                    const password = signupPassword.value;
+                    const role = document.querySelector('input[name="role"]:checked').value;
+
+                    signupSubmitBtn.disabled = true;
+                    signupSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+
+                    try {
+                        const data = await apiCall('/auth/register', {
+                            method: 'POST',
+                            body: JSON.stringify({ name, email, password, role })
+                        });
+
+                        token = data.token;
+                        localStorage.setItem('token', token);
+                        currentUser = data.user;
+
+                        renderAuthLinks(currentUser);
+                        signupForm.reset();
+                        if (passwordStrength) {
+                            passwordStrength.className = 'password-strength';
+                            passwordStrength.style.width = '0';
+                        }
+
+                        // Reset role selection
+                        if (roleUser) roleUser.classList.add('selected');
+                        if (roleAdmin) roleAdmin.classList.remove('selected');
+                        const userRadio = document.querySelector('input[name="role"][value="user"]');
+                        if (userRadio) userRadio.checked = true;
+
+                        const roleText = role === 'admin' ? 'Admin' : 'User';
+                        showToast(`Account created successfully! 🎉 Welcome ${roleText}!`);
+
+                        if (role === 'admin') {
+                            showToast('🔑 Admin account created! You can access the admin panel.', 'success');
+                        }
+
+                        // Load cart after registration
+                        if (typeof loadCart === 'function') {
+                            loadCart();
+                        }
+
+                        setTimeout(() => {
+                            showHome();
+                            renderAuthLinks(currentUser);
+                        }, 1000);
+
+                    } catch (error) {
+                        signupSubmitBtn.disabled = false;
+                        signupSubmitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
+                    }
+                });
+            }
+
+            // Switch to Login from Signup
+            const switchToLoginFromSignup = document.getElementById('switchToLoginFromSignup');
+            if (switchToLoginFromSignup) {
+                switchToLoginFromSignup.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    showHome();
+                    setTimeout(() => {
+                        if (typeof openModal === 'function') {
+                            openModal(loginModal);
+                        }
+                    }, 300);
+                });
+            }
+        });
+
+        // ===== CART BADGE INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof loadCart === 'function') {
+                setTimeout(loadCart, 500);
+            }
+
+            if (typeof updateCartUI === 'function') {
+                const originalUpdate = window.updateCartUI;
+                window.updateCartUI = function () {
+                    if (originalUpdate) originalUpdate();
+                    const count = window.cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
+                    const badges = document.querySelectorAll('#cartCount');
+                    badges.forEach(badge => {
+                        if (badge) {
+                            badge.textContent = count;
+                            badge.style.display = count > 0 ? 'inline' : 'none';
+                        }
+                    });
+                };
+            }
+        });
+    </script>
+</body>
+
+</html>
